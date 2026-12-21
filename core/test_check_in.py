@@ -222,7 +222,7 @@ class CheckInTests(TestCase):
         url = reverse("admin:certification_certificate_add")
         self.assertEqual(self.client.get(url).status_code, 200)
         response = self.client.post(url, {
-            "participant_name": "Convidado especial", "participant_email": "convidado@example.com",
+            "role": "participante", "participant_name": "Convidado especial", "participant_email": "convidado@example.com",
             "activity": "Participação especial", "workload": 2,
             "location": configuration.default_location, "date": "2026-10-21",
             "certifier_name": configuration.default_certifier_name,

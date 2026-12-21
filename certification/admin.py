@@ -12,6 +12,7 @@ from certification.email import send_certificate_mail
 from core.event_config import get_event_config
 
 from . import kactuz
+from .domain import is_default_text, role_text
 from .models import Certificate, CertificationSettings, KactuzCertificate
 from .names import format_person_name
 
@@ -22,12 +23,13 @@ admin.site.register(CertificationSettings, SingletonModelAdmin)
 class CertificateAdmin(admin.ModelAdmin):
     list_display = (
         "participant_name",
+        "role",
         "activity",
         "workload",
         "view_button",
     )
 
-    list_filter = ("activity",)
+    list_filter = ("role", "activity")
 
     search_fields = (
         "participant_name",
@@ -44,6 +46,12 @@ class CertificateAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).exclude(layout=Certificate.KACTUZ)
+
+    def save_model(self, request, obj, form, change):
+        # Ao escolher (ou trocar) o tipo, o texto padrão acompanha; texto escrito à mão fica como está.
+        if (not change or "role" in form.changed_data) and is_default_text(obj.text):
+            obj.text = role_text(obj.role)
+        super().save_model(request, obj, form, change)
 
     @admin.display(description="Ver Certificado")
     def view_button(self, obj):

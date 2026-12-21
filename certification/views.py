@@ -27,6 +27,14 @@ def activity_kind(activity, event_name):
     return "da atividade"
 
 
+def certificate_subtitle(role):
+    """Linha abaixo de "Certificado" no PDF."""
+    return {
+        Certificate.SPEAKER: "de palestrante",
+        Certificate.INSTRUCTOR: "de ministrante",
+    }.get(role, "de participação")
+
+
 def name_size(name):
     """Tamanho do nome (pt) para que nomes longos caibam em até duas linhas."""
     length = len(name)
@@ -90,6 +98,7 @@ def certificate_detail(request, uuid):
             "background_url": image_data_uri(certificate.background_image or certification_settings.default_background_image),
             "layout": certification_settings,
             "certificate": certificate,
+            "subtitle": certificate_subtitle(certificate.role),
             "event": event,
             "issued_on": issued_on,
             "participant_name": certificate.participant_name,

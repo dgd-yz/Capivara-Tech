@@ -380,6 +380,17 @@ class Speaker(models.Model):
             "Sem foto, o site mostra uma imagem padrão."
         ),
     )
+    email = models.EmailField(
+        "E-mail",
+        blank=True,
+        help_text="Usado só para o certificado. Não aparece no site.",
+    )
+    talk_workload = models.PositiveSmallIntegerField(
+        "Carga horária da palestra (horas)",
+        null=True,
+        blank=True,
+        help_text="Só para quem deu palestra. No minicurso vale a carga horária cadastrada no próprio minicurso.",
+    )
     order = models.PositiveIntegerField(
         "Ordem",
         default=0,

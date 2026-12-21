@@ -2,7 +2,7 @@
 
 Seu certificado {{ kind }} {{ certificate.activity }}{% if kind != "do evento" %} no {{ event.name }}{% endif %} já está pronto.
 
-Participante: {{ certificate.participant_name }}
+{{ person_label }}: {{ certificate.participant_name }}
 Atividade: {{ activity_label }}
 Carga horária: {{ certificate.workload }} hora{{ certificate.workload|pluralize }}
 Emitido em: {{ issued_on }}
