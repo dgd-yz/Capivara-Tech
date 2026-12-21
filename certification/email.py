@@ -68,7 +68,17 @@ def certificate_email_context(certificate, site_url):
         "do evento": certificate.activity,
         "do minicurso": f"Minicurso {certificate.activity}",
     }.get(kind, certificate.activity)
+    # No e-mail: "Seu certificado {kind} {atividade}", quem recebe e por que recebe.
+    person_label, reason = "Participante", "participou do"
+    if certificate.role == certificate.SPEAKER:
+        kind, activity_label = "pela palestra", f"Palestra {certificate.activity}"
+        person_label, reason = "Palestrante", "ministrou uma palestra no"
+    elif certificate.role == certificate.INSTRUCTOR:
+        kind, activity_label = "de ministrante do minicurso", f"Minicurso {certificate.activity}"
+        person_label, reason = "Ministrante", "ministrou um minicurso no"
     return {
+        "person_label": person_label,
+        "reason": reason,
         "event": event,
         "certificate": certificate,
         "first_name": certificate.participant_name.split()[0] if certificate.participant_name else "",
@@ -125,6 +135,10 @@ def build_certificate_mail(certificate, site_url):
     subject = f"{event['name']}: seu certificado está disponível"
     if context["kind"] == "do minicurso":
         subject = f"{event['name']}: seu certificado do minicurso {certificate.activity} está disponível"
+    elif certificate.role == certificate.INSTRUCTOR:
+        subject = f"{event['name']}: seu certificado de ministrante do minicurso {certificate.activity} está disponível"
+    elif certificate.role == certificate.SPEAKER:
+        subject = f"{event['name']}: seu certificado de palestrante está disponível"
     message = CertificateEmail(
         subject,
         render_to_string("emails/certification.txt", context),

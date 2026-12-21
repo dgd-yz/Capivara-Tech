@@ -13,6 +13,7 @@ from django.utils.translation import ngettext
 from solo.admin import SingletonModelAdmin
 
 from certification.domain import certificate_create
+from certification.models import Certificate
 from core.attendance import build_attendance_pdf, workshop_activity
 from core.check_in_import import AMBIGUOUS, EXACT, MISSING, SIMILAR, CheckInImportForm, match_names
 from core.forms import RegistrationAdminForm
@@ -337,17 +338,55 @@ class ImageAdmin(admin.ModelAdmin):
 
 @admin.register(Speaker)
 class SpeakerAdmin(admin.ModelAdmin):
-    list_display = ("photo_thumb", "name", "session_role", "order", "published")
+    list_display = ("photo_thumb", "name", "session_role", "email", "talk_workload", "order", "published")
     list_display_links = ("photo_thumb", "name")
-    list_editable = ("order", "published")
+    list_editable = ("email", "talk_workload", "order", "published")
+    actions = ("create_certificates",)
     list_filter = ("published",)
     search_fields = ("name", "role", "session", "talk")
     readonly_fields = ("photo_preview",)
     fieldsets = (
         ("Identificação", {"fields": ("name", "session", "role", "talk")}),
         ("Perfil", {"fields": ("bio", "photo", "photo_preview")}),
+        ("Certificado", {"fields": ("email", "talk_workload")}),
         ("Exibição no site", {"fields": ("order", "published")}),
     )
+
+    @admin.action(description="Gerar certificado de palestrante / ministrante de minicurso", permissions=["change"])
+    def create_certificates(self, request, queryset):
+        """Um certificado por minicurso ministrado (com a carga horária dele) e um pela palestra."""
+        before = Certificate.objects.count()
+        processed, pending = 0, []
+        for speaker in queryset.prefetch_related("workshops"):
+            workshops = list(speaker.workshops.all())
+            has_talk = bool(speaker.talk or speaker.talk_workload)
+            missing = []
+            if not speaker.email:
+                missing.append("e-mail")
+            if has_talk and not speaker.talk:
+                missing.append("tema da palestra")
+            if has_talk and not speaker.talk_workload:
+                missing.append("carga horária da palestra")
+            if not has_talk and not workshops:
+                missing.append("minicurso ligado ou dados da palestra")
+            if missing:
+                pending.append(f"{speaker.name} (falta {', '.join(missing)})")
+            if not speaker.email:
+                continue
+            email = speaker.email.strip().lower()
+            for workshop in workshops:
+                certificate_create(speaker.name, email, workshop.name, workshop.workload, Certificate.INSTRUCTOR)
+                processed += 1
+            if speaker.talk and speaker.talk_workload:
+                certificate_create(speaker.name, email, speaker.talk, speaker.talk_workload, Certificate.SPEAKER)
+                processed += 1
+        created = Certificate.objects.count() - before
+        message = ngettext("%d certificado gerado.", "%d certificados gerados.", created) % created
+        if processed > created:
+            message += f" {processed - created} já existente(s), sem alteração."
+        self.message_user(request, message, messages.SUCCESS if processed else messages.WARNING)
+        if pending:
+            self.message_user(request, "Cadastro incompleto: " + "; ".join(pending) + ".", messages.WARNING)
 
     @admin.display(description="Foto")
     def photo_thumb(self, obj):

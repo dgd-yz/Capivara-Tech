@@ -39,7 +39,7 @@
       <ul class="list">
         {% for certificate in certificates %}
           <li class="block">
-            <a class="button is-info is-fullwidth is-large" style="white-space:normal;height:auto;" target="_blank" rel="noopener" href="{% url 'certificate_detail' certificate.uuid %}">Certificado: {{ certificate.activity }} ({{ certificate.workload }} hora{{ certificate.workload|pluralize }})</a>
+            <a class="button is-info is-fullwidth is-large" style="white-space:normal;height:auto;" target="_blank" rel="noopener" href="{% url 'certificate_detail' certificate.uuid %}">Certificado{% if certificate.role != certificate.PARTICIPANT %} de {{ certificate.role }}{% endif %}: {{ certificate.activity }} ({{ certificate.workload }} hora{{ certificate.workload|pluralize }})</a>
           </li>
         {% endfor %}
       </ul>

@@ -28,6 +28,10 @@ LegacyCertificateTemplate = """
 # Só o corpo: o layout já mostra "Certificamos que", o nome, a data e a assinatura.
 CerticateTemplate = """<p>participou {{Tipo_Atividade}} <strong>{{Atividade}}</strong>, com carga horária de <strong>{{Carga_Horaria}}&nbsp;horas</strong>.</p>"""
 
+# Quem ministrou recebe um texto próprio, no lugar do texto de participante das configurações.
+SpeakerTemplate = """<p>ministrou a palestra <strong>“{{Atividade}}”</strong>, com carga horária de <strong>{{Carga_Horaria}}&nbsp;hora{{Carga_Horaria|pluralize}}</strong>.</p>"""
+InstructorTemplate = """<p>ministrou o minicurso <strong>{{Atividade}}</strong>, com carga horária de <strong>{{Carga_Horaria}}&nbsp;hora{{Carga_Horaria|pluralize}}</strong>.</p>"""
+
 CertificateHelpText = f"""<p>O layout do certificado já mostra "Certificamos que", o nome do participante, o local e a data de emissão e a assinatura. Escreva aqui só o texto que vem depois do nome.</p>
 <h3>Variáveis Disponíveis:</h3><br />
 <b>{{{{Nome_Participante}}}}</b> Nome Completo do Participante.<br />
@@ -103,6 +107,22 @@ class Certificate(models.Model):
         choices=LAYOUT_CHOICES,
         default=CAPIVARA,
         help_text="Define o visual do PDF e do e-mail. O Projeto Kactuz usa o próprio layout.",
+    )
+    PARTICIPANT = "participante"
+    SPEAKER = "palestrante"
+    INSTRUCTOR = "ministrante"
+    ROLE_CHOICES = [
+        (PARTICIPANT, "Participante"),
+        (SPEAKER, "Palestrante"),
+        (INSTRUCTOR, "Ministrante de minicurso"),
+    ]
+
+    role = models.CharField(
+        "Tipo",
+        max_length=20,
+        choices=ROLE_CHOICES,
+        default=PARTICIPANT,
+        help_text="Palestrante e ministrante usam texto próprio, a não ser que o texto abaixo tenha sido alterado.",
     )
     background_image = models.ImageField(
         "Imagem de fundo", upload_to="certificates", blank=True,

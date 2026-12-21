@@ -21,7 +21,7 @@
 <tr><td style="padding:20px 40px 4px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#faf6ef;border:1px solid #efe4d3;border-left:4px solid #d9893f;border-radius:10px;"><tr><td style="padding:16px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:1.5;color:#4a4036;">
-<tr><td style="padding:4px 0;color:#8a7d6d;width:120px;vertical-align:top;">Participante</td><td style="padding:4px 0;color:#15110d;font-weight:bold;">{{ certificate.participant_name }}</td></tr>
+<tr><td style="padding:4px 0;color:#8a7d6d;width:120px;vertical-align:top;">{{ person_label }}</td><td style="padding:4px 0;color:#15110d;font-weight:bold;">{{ certificate.participant_name }}</td></tr>
 <tr><td style="padding:4px 0;color:#8a7d6d;vertical-align:top;">Atividade</td><td style="padding:4px 0;color:#15110d;">{{ activity_label }}</td></tr>
 <tr><td style="padding:4px 0;color:#8a7d6d;vertical-align:top;">Carga horária</td><td style="padding:4px 0;color:#15110d;">{{ certificate.workload }} hora{{ certificate.workload|pluralize }}</td></tr>
 <tr><td style="padding:4px 0;color:#8a7d6d;vertical-align:top;">Emitido em</td><td style="padding:4px 0;color:#15110d;">{{ issued_on }}</td></tr>
@@ -53,7 +53,7 @@ Obrigado por fazer parte do {{ event.name }}. Nos vemos na próxima edição!<br
 <strong style="color:#f2ece3;">{{ event.name }}</strong> · {{ event.date_label }}<br>
 {{ event.venue }} · {{ event.city }}<br>
 {% if event.instagram_url %}<a href="{{ event.instagram_url }}" style="color:#eaa05a;text-decoration:none;">Instagram</a> &nbsp;·&nbsp; {% endif %}<a href="{{ site_url }}" style="color:#eaa05a;text-decoration:none;">Site do evento</a>
-<p style="margin:10px 0 0;font-size:11px;color:#6f6557;">Você recebeu este e-mail porque participou do {{ event.name }}.{% if event.contact_email %} Dúvidas: <a href="mailto:{{ event.contact_email }}" style="color:#a89b8a;">{{ event.contact_email }}</a>{% endif %}</p>
+<p style="margin:10px 0 0;font-size:11px;color:#6f6557;">Você recebeu este e-mail porque {{ reason }} {{ event.name }}.{% if event.contact_email %} Dúvidas: <a href="mailto:{{ event.contact_email }}" style="color:#a89b8a;">{{ event.contact_email }}</a>{% endif %}</p>
 </td></tr>
 <tr><td style="height:6px;background:#d9893f;background-image:linear-gradient(90deg,#f9bc32,#d9893f 45%,#c0533b);font-size:0;line-height:0;">&nbsp;</td></tr>
 
